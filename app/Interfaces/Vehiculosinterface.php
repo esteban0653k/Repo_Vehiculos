@@ -1,13 +1,13 @@
 <?php
 
-namespace App\interfaces;
+namespace App\Interfaces;
 
-interface EventoFormacionInterface extends BaseInterface
+interface VehiculosInterface extends BaseInterface
 {
 
-public function findByName(string $marca);
+public function findByMarca(string $marca);
 public function findByModelo(string $modelo);
 public function findByPlaca(string $placa);
-public function getByUsuario(int $user_id);
+public function findByUsuario(int $user_id);
 
 }

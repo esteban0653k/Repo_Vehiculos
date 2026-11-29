@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
+
 use Illuminate\Database\Eloquent\Model;
 
-class vehiculo extends Model
+class Vehiculos extends Model
 {
-    //
+    /** @use HasFactory<\Database\Factories\VehiculosFactory> */
 }
