@@ -1,0 +1,85 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vehiculo_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+      - node_modules_data:/var/www/html/node_modules
+    env_file:
+      - .env
+    environment:
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:-vehiculo_app}
+      DB_USERNAME: ${DB_USERNAME:-vehiculo_app}
+      DB_PASSWORD: ${DB_PASSWORD:-1234}
+      PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS:-4}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "
+        if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env; fi &&
+        composer install --no-interaction --prefer-dist &&
+        if ! grep -q '^APP_KEY=base64:' .env; then php artisan key:generate --force; fi &&
+        if [ ! -f public/build/manifest.json ]; then npm install && npm run build; fi &&
+        php artisan migrate --force &&
+        php artisan serve --host=0.0.0.0 --port=8000
+      "
+    networks:
+      - red_api
+
+  db:
+    image: postgres:15-alpine
+    container_name: vehiculo_postgres_container
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-vehiculo_app}
+      POSTGRES_USER: ${DB_USERNAME:-vehiculo_app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-1234}
+    ports:
+      - "${DB_PORT_EXTERNAL:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-vehiculo_app} -d ${DB_DATABASE:-vehiculo_app}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - red_api
+    volumes:
+      - pgdata_vehiculo:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: vehiculo_pgadmin_container
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-1234}
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - red_api
+
+volumes:
+  pgdata_vehiculo:
+  pgadmin_data:
+  vendor_data:
+  node_modules_data:
+
+networks:
+  red_api:
+    driver: bridge
