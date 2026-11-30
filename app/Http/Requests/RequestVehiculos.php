@@ -35,7 +35,7 @@ class RequestVehiculos extends FormRequest
             'placa' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'string',
-                'max:10',
+                'max:15',
                 Rule::unique('vehiculos', 'placa')->ignore($vehiculoId)
             ],
             'marca' => [
