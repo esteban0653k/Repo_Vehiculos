@@ -1,62 +1,72 @@
 <?php
 
 namespace App\Repositories;
+
 use App\Interfaces\BaseInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
-class BaseRepository implements BaseInterface
+abstract class BaseRepository implements BaseInterface
 {
-    private Model $model;
+    public function __construct(protected Model $model) {}
 
-    public function __construct(Model $model)
+    /**
+     * Retrieve all records.
+     *
+     * @return Collection<int, Model>
+     */
+    public function getAll(): Collection
     {
-        $this->model = $model;
+        return $this->model->newQuery()->orderBy('id')->get();
     }
 
-    public function getAll(){
-        return $this->model->all();  
+    /**
+     * Find a record by its primary key.
+     */
+    public function getById(int|string $id): ?Model
+    {
+        return $this->model->newQuery()->find($id);
     }
 
+    /**
+     * Create a new record.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function create(array $data): Model
+    {
+        return $this->model->newQuery()->create($data);
+    }
 
-    public function getById(int $id){
-        $registro = $this->model->find($id);  
+    /**
+     * Update an existing record by its primary key.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(int|string $id, array $data): ?Model
+    {
+        $record = $this->getById($id);
 
-        if(!$registro)
-        {
+        if (! $record) {
             return null;
         }
 
-        return $registro;
+        $record->update($data);
+
+        return $record->fresh();
     }
 
-    public function create(array $data)
+    /**
+     * Delete a record by its primary key.
+     */
+    public function delete(int|string $id): bool
     {
-        return $this->model->create($data); 
-    }
+        $record = $this->getById($id);
 
-
-     public function update(int $id, array $data)
-     {
-        $registro = $this->model->find($id);
-
-        if(!$registro)
-        {
-            return null;
+        if (! $record) {
+            return false;
         }
 
-        $registro->update($data);
-
-        return $registro->fresh();
-     }
-
-    public function delete(int $id)
-    {
-        $registro = $this->model->find($id);
-        if(!$registro)
-        {
-            return null;
-        }
-        return $registro->delete();
+        return (bool) $record->delete();
     }
-
 }
