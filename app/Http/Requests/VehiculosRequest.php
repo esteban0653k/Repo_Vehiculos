@@ -5,20 +5,15 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-//holas
-class RequestVehiculos extends FormRequest
+
+class VehiculosRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -27,60 +22,60 @@ class RequestVehiculos extends FormRequest
         $vehiculoId = $this->route('vehiculo') ?? $this->route('vehiculos') ?? $this->route('id');
 
         return [
-            'user_id' => [
+            'usuario_id' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'integer',
-                'exists:users,id'
+                'exists:usuarios,id',
             ],
             'placa' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'string',
                 'max:15',
-                Rule::unique('vehiculos', 'placa')->ignore($vehiculoId)
+                Rule::unique('vehiculos', 'placa')->ignore($vehiculoId),
             ],
             'marca' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'string',
-                'max:100'
+                'max:100',
             ],
             'modelo' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'string',
-                'max:100'
+                'max:100',
             ],
             'anio' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'integer',
                 'min:1900',
-                'max:2100'
+                'max:2100',
             ],
             'color' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'string',
-                'max:50'
+                'max:50',
             ],
             'tipo' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'string',
-                'max:50'
+                'max:50',
             ],
             'estado' => [
                 $isUpdate ? 'sometimes' : 'nullable',
-                'boolean'
-            ]
+                'boolean',
+            ],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'user_id.required' => 'El usuario es obligatorio.',
-            'user_id.integer' => 'El identificador de usuario debe ser numérico.',
-            'user_id.exists' => 'El usuario seleccionado no existe en el sistema.',
+            'usuario_id.required' => 'El usuario es obligatorio.',
+            'usuario_id.integer' => 'El identificador de usuario debe ser numérico.',
+            'usuario_id.exists' => 'El usuario seleccionado no existe en el sistema.',
 
             'placa.required' => 'La placa es obligatoria.',
             'placa.string' => 'La placa debe ser texto.',
-            'placa.max' => 'La placa no puede exceder los 10 caracteres.',
+            'placa.max' => 'La placa no puede exceder los 15 caracteres.',
             'placa.unique' => 'Esta placa ya está registrada.',
 
             'marca.required' => 'La marca es obligatoria.',
@@ -104,7 +99,7 @@ class RequestVehiculos extends FormRequest
             'tipo.string' => 'El tipo de vehículo debe ser texto.',
             'tipo.max' => 'El tipo de vehículo no puede exceder los 50 caracteres.',
 
-            'estado.boolean' => 'El estado debe ser verdadero o falso.'
+            'estado.boolean' => 'El estado debe ser verdadero o falso.',
         ];
     }
 }
