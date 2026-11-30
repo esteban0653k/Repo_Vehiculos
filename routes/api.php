@@ -10,7 +10,5 @@ Route::get('/user', function (Request $request) {
 
 Route::prefix('v1')->group(function () {
     Route::get('roles/nombre/{nombre}', [RoleController::class, 'findByNombre'])->name('api.v1.roles.nombre');
-    Route::get('roles/estado/{estado}', [RoleController::class, 'findByEstado'])->name('api.v1.roles.estado');
-
     Route::apiResource('roles', RoleController::class)->whereNumber('role');
 });
