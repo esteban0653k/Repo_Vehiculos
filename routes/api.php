@@ -1,23 +1,21 @@
 <?php
 
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\VehiculosController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\UsuariosController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
 
-Route::prefix('v1')->group(function () {
-    Route::get('roles/nombre/{nombre}', [RoleController::class, 'findByNombre'])->name('api.v1.roles.nombre');
-    Route::apiResource('roles', RoleController::class)->whereNumber('role');
+
+Route::prefix('/v1/auth')->group(function () {
+       Route::post('/login', [AuthController::class, 'login']);
+       Route::post('/me', [AuthController::class, 'me']);
+       Route::post('/logout', [AuthController::class, 'logout']);
+       Route::post('/refresh', [AuthController::class, 'refresh']);
+       Route::post('/respondWithToken', [AuthController::class, 'respondWithToken']);
 });
 
-Route::prefix("v1")->group(function () {
-    Route::apiResource("vehiculos", VehiculosController::class);
-    Route::get("vehiculos/marca/{nombre_marca}", [VehiculosController::class, "findByMarca"]);
-    Route::get("vehiculos/placa/{nombre_placa}", [VehiculosController::class, "findByPlaca"]);
-    Route::get("vehiculos/modelo/{nombre_modelo}", [VehiculosController::class, "findByModelo"]);
-    Route::get("vehiculos/usuario/{userId}", [VehiculosController::class, "findByUsuario"]);
+Route::prefix('/v1/usuarios/buscar')->group(function () {
+    Route::get('/nombre/{nombre}', [UsuarioController::class, 'findByNombre']);
+    Route::get('/email/{correo}', [UsuarioController::class, 'findByEmail']);
+    Route::get('/rol/{id_rol}', [UsuarioController::class, 'findByRol']);
 });
