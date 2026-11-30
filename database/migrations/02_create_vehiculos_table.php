@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-//
+//holo
 return new class extends Migration
 {
     /**
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->foreign("user_id")->references("id")->on("users")->onDelete("cascade");
         });
     }
-
+   //hhs
     /**
      * Reverse the migrations.
      */
