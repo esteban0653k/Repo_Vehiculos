@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VehiculosController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/v1/auth')->group(function () {
@@ -29,4 +30,13 @@ Route::prefix('/v1')->group(function () {
 
     Route::get('/usuarios/buscar/nombre/{nombre}', [UsuarioController::class, 'findByName']);
     Route::apiResource('usuarios', UsuarioController::class);
+});
+
+
+Route::prefix("v1")->group(function () {
+    Route::apiResource("vehiculos", VehiculosController::class);
+    Route::get("vehiculos/marca/{nombre_marca}", [VehiculosController::class, "findByMarca"]);
+    Route::get("vehiculos/placa/{nombre_placa}", [VehiculosController::class, "findByPlaca"]);
+    Route::get("vehiculos/modelo/{nombre_modelo}", [VehiculosController::class, "findByModelo"]);
+    Route::get("vehiculos/usuario/{userId}", [VehiculosController::class, "findByUsuario"]);
 });
