@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -28,12 +27,12 @@ class AuthController extends Controller
 
     public function me(): JsonResponse
     {
-        $user = auth('api')->user()->load('role');
+        $user = auth('api')->user()?->load('role');
 
         return response()->json([
             'user' => $user,
-            'role' => $user->getRolesName(),
-            'permissions' => $user->getPermissions(),
+            'role' => $user?->getRoleName(),
+            'permissions' => $user?->getPermissions() ?? [],
         ]);
     }
 
@@ -53,18 +52,18 @@ class AuthController extends Controller
 
     protected function respondWithToken(string $token): JsonResponse
     {
-        $user = auth('api')->user()->load('role');
+        $user = auth('api')->user()?->load('role');
 
         return response()->json([
             'access_token' => $token,
             'token_type' => 'bearer',
             'expires_in' => auth('api')->factory()->getTTL() * 60,
             'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->getRolesName(),
-                'permissions' => $user->getPermissions(),
+                'id' => $user?->id,
+                'name' => $user?->name,
+                'email' => $user?->email,
+                'role' => $user?->getRoleName(),
+                'permissions' => $user?->getPermissions() ?? [],
             ],
         ]);
     }

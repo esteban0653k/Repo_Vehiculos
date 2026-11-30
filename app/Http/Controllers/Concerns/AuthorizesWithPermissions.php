@@ -6,7 +6,6 @@ use Illuminate\Routing\Controllers\Middleware;
 
 trait AuthorizesWithPermissions
 {
-
     abstract public static function permissions(): array;
 
     public static function middleware(): array

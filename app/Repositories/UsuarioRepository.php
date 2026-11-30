@@ -1,27 +1,23 @@
 <?php
+
 namespace App\Repositories;
+
+use App\Interfaces\UsuarioInterface;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 
 class UsuarioRepository extends BaseRepository implements UsuarioInterface
 {
-    public function __construct(Usuario $usuario){
-        parent::__construct($usuario);
-    }
-    public function findByEmail(string $email)
+    public function __construct(User $user)
     {
-        $registro = $this->model->where("correo","LIKE","%", $correo,"%")->get();  
-        if(isEmpty($registro))
-        {
-            return null;
-        }
-        return $registro;
+        parent::__construct($user);
     }
-    public function findByName(string $name)
+
+    public function findByName(string $name): Collection
     {
-        $registro = $this->model->where("nombre","LIKE", "%",$name,"%")->get();  
-        if(isEmpty($registro))
-        {
-            return null;
-        }
-        return $registro;    
+        return $this->model->newQuery()
+            ->where('name', 'LIKE', '%'.$name.'%')
+            ->orderBy('id')
+            ->get();
     }
-}  
+}

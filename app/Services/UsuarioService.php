@@ -1,33 +1,48 @@
-<?php 
+<?php
+
 namespace App\Services;
+
 use App\Interfaces\UsuarioInterface;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 
 class UsuarioService
 {
-    protected UsuarioInterface $usuarioRepository;
-    public function __construct(UsuarioInterface $usuarioRepository)
+    public function __construct(private UsuarioInterface $usuarioRepository) {}
+
+    public function getAll(): Collection
     {
-        $this->usuarioRepository = $usuarioRepository;
+        return $this->usuarioRepository->getAll();
     }
-    public function getAll(){
-        return $this->$usuarioRepository->getAll();
+
+    public function getById(int|string $id): ?User
+    {
+        $user = $this->usuarioRepository->getById($id);
+
+        return $user instanceof User ? $user : null;
     }
-    public function getById(int $id){
-        return $this->$usuarioRepository->getById($id);
+
+    public function create(array $data): User
+    {
+        $user = $this->usuarioRepository->create($data);
+
+        return $user;
     }
-    public function create(array $data){
-        return $this->$usuarioRepository->create($data);
+
+    public function update(int|string $id, array $data): ?User
+    {
+        $user = $this->usuarioRepository->update($id, $data);
+
+        return $user instanceof User ? $user : null;
     }
-    public function update(int $id, array $data){
-        return $this->$usuarioRepository->update($id, $data);
+
+    public function delete(int|string $id): bool
+    {
+        return $this->usuarioRepository->delete($id);
     }
-    public function delete(int $id){
-        return $this->$usuarioRepository->delete($id);
-    }
-    public function findByEmail(string $email){
-        return $this->$usuarioRepository->findByEmail($email);
-    }
-    public function findByName(string $name){
-        return $this->$usuarioRepository->findByName($name);
+
+    public function findByName(string $name): Collection
+    {
+        return $this->usuarioRepository->findByName($name);
     }
 }

@@ -5,31 +5,31 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Role extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'roles';
 
     protected $fillable = [
-        'nombre',
-        'descripcion',
+        'name',
+        'description',
     ];
 
-    
-    public function usuarios(): HasMany
+    public function users(): HasMany
     {
-        return $this->hasMany(usuarios::class, 'role_id');
+        return $this->hasMany(User::class, 'role_id');
     }
 
     public function permissions(): array
     {
-        if (! $this->nombre) {
+        if (! $this->name) {
             return [];
         }
 
-        $permissions = config('rol.'.strtolower($this->nombre), []);
+        $permissions = config('rol.'.strtolower($this->name), []);
 
         return is_array($permissions) ? $permissions : [];
     }

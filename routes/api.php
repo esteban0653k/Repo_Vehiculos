@@ -1,21 +1,32 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\UsuariosController;
-
-
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\UsuarioController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('/v1/auth')->group(function () {
-       Route::post('/login', [AuthController::class, 'login']);
-       Route::post('/me', [AuthController::class, 'me']);
-       Route::post('/logout', [AuthController::class, 'logout']);
-       Route::post('/refresh', [AuthController::class, 'refresh']);
-       Route::post('/respondWithToken', [AuthController::class, 'respondWithToken']);
+    Route::post('/login', [AuthController::class, 'login']);
+
+    Route::middleware('auth:api')->group(function () {
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post('/refresh', [AuthController::class, 'refresh']);
+    });
 });
 
-Route::prefix('/v1/usuarios/buscar')->group(function () {
-    Route::get('/nombre/{nombre}', [UsuarioController::class, 'findByNombre']);
-    Route::get('/email/{correo}', [UsuarioController::class, 'findByEmail']);
-    Route::get('/rol/{id_rol}', [UsuarioController::class, 'findByRol']);
+Route::prefix('/v1')->group(function () {
+    Route::get('/roles', [RoleController::class, 'index']);
+    Route::get('/roles/nombre/{nombre}', [RoleController::class, 'findByNombre']);
+    Route::get('/roles/{role}', [RoleController::class, 'show']);
+
+    Route::middleware('auth:api')->group(function () {
+        Route::post('/roles', [RoleController::class, 'store']);
+        Route::put('/roles/{role}', [RoleController::class, 'update']);
+        Route::patch('/roles/{role}', [RoleController::class, 'update']);
+        Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
+    });
+
+    Route::get('/usuarios/buscar/nombre/{nombre}', [UsuarioController::class, 'findByName']);
+    Route::apiResource('usuarios', UsuarioController::class);
 });

@@ -2,17 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AuthorizesWithPermissions;
 use App\Http\Requests\RoleRequest;
 use App\Services\RoleService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controllers\HasMiddleware;
 
-class RoleController extends Controller
+class RoleController extends Controller implements HasMiddleware
 {
+    use AuthorizesWithPermissions;
+
     public function __construct(private RoleService $roleService) {}
 
-    /**
-     * List all roles.
-     */
+    public static function permissions(): array
+    {
+        return [
+            'store' => 'roles.create',
+            'update' => 'roles.update',
+            'destroy' => 'roles.delete',
+        ];
+    }
+
     public function index(): JsonResponse
     {
         $roles = $this->roleService->getAll();
@@ -23,9 +33,6 @@ class RoleController extends Controller
         ], 200);
     }
 
-    /**
-     * Store a newly created role.
-     */
     public function store(RoleRequest $request): JsonResponse
     {
         $role = $this->roleService->create($request->validated());
@@ -36,9 +43,6 @@ class RoleController extends Controller
         ], 201);
     }
 
-    /**
-     * Display the specified role.
-     */
     public function show(string $id): JsonResponse
     {
         $role = $this->roleService->getById($id);
@@ -55,9 +59,6 @@ class RoleController extends Controller
         ], 200);
     }
 
-    /**
-     * Update the specified role.
-     */
     public function update(RoleRequest $request, string $id): JsonResponse
     {
         $role = $this->roleService->update($id, $request->validated());
@@ -74,9 +75,6 @@ class RoleController extends Controller
         ], 200);
     }
 
-    /**
-     * Remove the specified role.
-     */
     public function destroy(string $id): JsonResponse
     {
         $deleted = $this->roleService->delete($id);
@@ -92,9 +90,6 @@ class RoleController extends Controller
         ], 200);
     }
 
-    /**
-     * Search roles by name.
-     */
     public function findByNombre(string $nombre): JsonResponse
     {
         $roles = $this->roleService->findByNombre($nombre);

@@ -16,10 +16,8 @@ class RoleRepository extends BaseRepository implements RoleInterface
     public function findByNombre(string $nombre): Collection
     {
         return $this->model->newQuery()
-            ->whereRaw('LOWER(nombre) LIKE ?', ['%'.mb_strtolower($nombre).'%'])
+            ->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower($nombre).'%'])
             ->orderBy('id')
             ->get();
     }
-
-    
 }

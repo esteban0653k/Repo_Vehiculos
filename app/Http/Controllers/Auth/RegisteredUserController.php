@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -15,28 +16,24 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
-    /**
-     * Show the registration page.
-     */
     public function create(): Response
     {
         return Inertia::render('auth/register');
     }
 
-    /**
-     * Handle an incoming registration request.
-     *
-     * @throws \Illuminate\Validation\ValidationException
-     */
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+            'email' => 'required|string|lowercase|email|max:255|unique:usuarios,email',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $roleId = Role::query()->whereRaw('LOWER(name) = ?', ['editor'])->value('id')
+            ?? Role::query()->value('id');
+
         $user = User::create([
+            'role_id' => $roleId,
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),

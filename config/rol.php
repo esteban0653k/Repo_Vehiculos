@@ -9,8 +9,10 @@ return [
         'vehiculos.view',
         'vehiculos.create',
         'vehiculos.delete',
+        'roles.create',
+        'roles.update',
+        'roles.delete',
     ],
-
     'editor' => [
         'vehiculos.view',
     ],

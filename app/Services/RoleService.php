@@ -19,23 +19,19 @@ class RoleService
     {
         $role = $this->roleRepository->getById($id);
 
-        return $role;
+        return $role instanceof Role ? $role : null;
     }
 
     public function create(array $data): Role
     {
-        $data['estado'] ??= true;
-
-        $role = $this->roleRepository->create($data);
-
-        return $role;
+        return $this->roleRepository->create($data);
     }
 
     public function update(int|string $id, array $data): ?Role
     {
         $role = $this->roleRepository->update($id, $data);
 
-        return $role;
+        return $role instanceof Role ? $role : null;
     }
 
     public function delete(int|string $id): bool
