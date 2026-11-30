@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\RequestVehiculos;
+use App\Http\Requests\VehiculosRequest;
 use App\Services\VehiculosService;
 ///holas
 class VehiculosController extends Controller
@@ -23,7 +23,7 @@ class VehiculosController extends Controller
     }
 
     // Crear un registro
-    public function store(RequestVehiculos $request)
+    public function store(VehiculosRequest $request)
     {
         $registroVehiculo = $this->vehiculosService->create($request->validated());
 
@@ -51,7 +51,7 @@ class VehiculosController extends Controller
     }
 
     // Actualizar un registro
-    public function update(RequestVehiculos $request, string $id)
+    public function update(VehiculosRequest $request, string $id)
     {
         $registroActualizado = $this->vehiculosService->update($id, $request->validated());
 

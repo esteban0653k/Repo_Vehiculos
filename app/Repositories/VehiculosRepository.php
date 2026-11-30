@@ -30,6 +30,6 @@ class VehiculosRepository extends BaseRepository implements VehiculosInterface
 
     public function findByUsuario(int $userId)
     {
-        return $this->model->where('user_id', $userId)->get();
+        return $this->model->where('usuario_id', $userId)->get();
     }
 }

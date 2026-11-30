@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('vehiculos', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger("user_id");
+            $table->unsignedBigInteger("usuario_id");
             $table->string("placa", 15)->unique();
             $table->string("marca", 80);
             $table->string("modelo", 80);
@@ -25,7 +25,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign("user_id")->references("id")->on("users")->onDelete("cascade");
+            $table->foreign("usuario_id")->references("id")->on("usuarios")->onDelete("cascade");
         });
     }
    //hhs
