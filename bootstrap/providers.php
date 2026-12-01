@@ -1,5 +1,11 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\RoleServiceProvider;
+use App\Providers\VehiculosServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
+    AppServiceProvider::class,
+    RoleServiceProvider::class,
+    VehiculosServiceProvider::class,
 ];
