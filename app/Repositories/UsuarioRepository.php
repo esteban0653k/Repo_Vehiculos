@@ -3,14 +3,14 @@
 namespace App\Repositories;
 
 use App\Interfaces\UsuarioInterface;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Collection;
 
 class UsuarioRepository extends BaseRepository implements UsuarioInterface
 {
-    public function __construct(User $user)
+    public function __construct(Usuario $usuario)
     {
-        parent::__construct($user);
+        parent::__construct($usuario);
     }
 
     public function findByName(string $name): Collection

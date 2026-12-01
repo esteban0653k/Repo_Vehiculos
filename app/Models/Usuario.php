@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable implements JWTSubject
+class Usuario extends Authenticatable implements JWTSubject
 {
     use HasFactory, Notifiable, SoftDeletes;
 
@@ -20,7 +21,6 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
-        'remember_token',
     ];
 
     protected $hidden = [
@@ -31,13 +31,21 @@ class User extends Authenticatable implements JWTSubject
     protected function casts(): array
     {
         return [
+            'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
 
+    // Un usuario pertenece a un rol
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'role_id');
+    }
+
+    // Un usuario puede registrar muchos vehículos
+    public function vehiculos(): HasMany
+    {
+        return $this->hasMany(Vehiculos::class, 'usuario_id');
     }
 
     public function getRoleName(): ?string
@@ -52,19 +60,25 @@ class User extends Authenticatable implements JWTSubject
 
     public function hasPermission(string $permission): bool
     {
-        return in_array($permission, $this->getPermissions(), true);
+        $permissions = $this->getPermissions();
+
+        return in_array('*', $permissions, true)
+            || in_array($permission, $permissions, true);
     }
 
     public function hasRole(string $role): bool
     {
-        return $this->getRoleName() === $role;
+        return mb_strtolower(trim((string) $this->getRoleName()))
+            === mb_strtolower(trim($role));
     }
 
+    // Identificador utilizado por JWT
     public function getJWTIdentifier(): mixed
     {
         return $this->getKey();
     }
 
+    // Información adicional del token
     public function getJWTCustomClaims(): array
     {
         return [

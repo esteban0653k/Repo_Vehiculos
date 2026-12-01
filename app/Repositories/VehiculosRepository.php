@@ -28,8 +28,8 @@ class VehiculosRepository extends BaseRepository implements VehiculosInterface
         return $this->model->where('placa', 'LIKE', '%' . $placa . '%')->get();
     }
 
-    public function findByUsuario(int $userId)
+    public function findByUsuario(int $usuarioId)
     {
-        return $this->model->where('usuario_id', $userId)->get();
+        return $this->model->where('usuario_id', $usuarioId)->get();
     }
 }

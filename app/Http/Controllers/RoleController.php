@@ -16,10 +16,14 @@ class RoleController extends Controller implements HasMiddleware
 
     public static function permissions(): array
     {
-        return [
-            'store' => 'roles.create',
-            'update' => 'roles.update',
-            'destroy' => 'roles.delete',
+       return [
+           'index' => 'roles.view',
+           'show' => 'roles.view',
+           'findByNombre' => 'roles.view',
+
+           'store' => 'roles.create',
+           'update' => 'roles.update',
+           'destroy' => 'roles.delete',
         ];
     }
 

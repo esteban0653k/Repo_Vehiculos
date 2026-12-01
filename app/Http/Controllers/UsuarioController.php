@@ -2,13 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AuthorizesWithPermissions;
 use App\Http\Requests\UsuarioRequest;
+use App\Models\Role;
 use App\Services\UsuarioService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class UsuarioController extends Controller
+class UsuarioController extends Controller implements HasMiddleware
 {
+    use AuthorizesWithPermissions {
+        middleware as permissionMiddleware;
+    }
+
     public function __construct(private UsuarioService $usuarioService) {}
+
+    public static function middleware(): array
+    {
+        return array_map(function (Middleware $middleware) {
+            return $middleware->except(['store']);
+        }, self::permissionMiddleware());
+    }
+
+    public static function permissions(): array
+    {
+        return [
+            'index' => 'usuarios.view',
+            'show' => 'usuarios.view',
+            'findByName' => 'usuarios.view',
+
+            'update' => 'usuarios.update',
+            'destroy' => 'usuarios.delete',
+        ];
+    }
 
     public function index(): JsonResponse
     {
@@ -22,11 +49,26 @@ class UsuarioController extends Controller
 
     public function store(UsuarioRequest $request): JsonResponse
     {
-        $registroUsuario = $this->usuarioService->create($request->validated());
+        $datos = $request->validated();
+
+        // Si no se envía role_id, asigna Administrador por defecto para que el token tenga acceso completo
+        if (empty($datos['role_id'])) {
+            $adminRole = Role::where('name', 'Administrador')->first();
+            $datos['role_id'] = $adminRole?->id ?? 1;
+        }
+
+        $registroUsuario = $this->usuarioService->create($datos);
+        $registroUsuario->load('role');
+
+        // Genera el token JWT para el usuario recién creado
+        $token = auth('api')->login($registroUsuario);
 
         return response()->json([
             'message' => 'El usuario se creó correctamente',
             'data' => $registroUsuario,
+            'access_token' => $token,
+            'token_type' => 'bearer',
+            'expires_in' => auth('api')->factory()->getTTL() * 60,
         ], 201);
     }
 

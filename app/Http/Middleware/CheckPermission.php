@@ -12,7 +12,13 @@ class CheckPermission
     {
         $user = $request->user('api') ?? $request->user();
 
-        if (! $user || ! $user->hasPermission($permission)) {
+        if (!$user) {
+            return response()->json([
+                'message' => 'Debes iniciar sesión.',
+            ], 401);
+        }
+
+        if (!$user->hasPermission($permission)) {
             return response()->json([
                 'message' => 'No tienes permiso para esta acción.',
             ], 403);

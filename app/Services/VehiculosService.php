@@ -53,8 +53,8 @@ class VehiculosService
         return $this->vehiculosRepository->findByModelo($nombre_modelo);
     }
 
-    public function findByUsuario(int $userId)
+    public function findByUsuario(int $usuarioId)
     {
-        return $this->vehiculosRepository->findByUsuario($userId);
+        return $this->vehiculosRepository->findByUsuario($usuarioId);
     }
 }

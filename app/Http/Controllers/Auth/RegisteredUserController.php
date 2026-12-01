@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Role;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,16 +32,16 @@ class RegisteredUserController extends Controller
         $roleId = Role::query()->whereRaw('LOWER(name) = ?', ['editor'])->value('id')
             ?? Role::query()->value('id');
 
-        $user = User::create([
+        $usuario = Usuario::create([
             'role_id' => $roleId,
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
-        event(new Registered($user));
+        event(new Registered($usuario));
 
-        Auth::login($user);
+        Auth::login($usuario);
 
         return to_route('dashboard');
     }

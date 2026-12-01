@@ -4,9 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\VehiculosRequest;
 use App\Services\VehiculosService;
+use App\Http\Controllers\Concerns\AuthorizesWithPermissions;
+use Illuminate\Routing\Controllers\HasMiddleware;
+
 ///holas
-class VehiculosController extends Controller
+class VehiculosController extends Controller implements HasMiddleware
 {
+    use AuthorizesWithPermissions;
+
+    public static function permissions(): array
+    {
+        return [
+            'index' => 'vehiculos.view',
+            'show' => 'vehiculos.view',
+            'findByMarca' => 'vehiculos.view',
+            'findByModelo' => 'vehiculos.view',
+            'findByPlaca' => 'vehiculos.view',
+            'findByUsuario' => 'vehiculos.view',
+
+            'store' => 'vehiculos.create',
+            'update' => 'vehiculos.update',
+            'destroy' => 'vehiculos.delete',
+        ];
+    }
+
     public function __construct(private VehiculosService $vehiculosService)
     {
     }
@@ -95,9 +116,9 @@ class VehiculosController extends Controller
     }
 
     // Buscar vehículos por usuario
-    public function findByUsuario(string $userId)
+    public function findByUsuario(string $usuarioId)
     {
-        $registros = $this->vehiculosService->findByUsuario((int) $userId);
+        $registros = $this->vehiculosService->findByUsuario((int) $usuarioId);
 
         return response()->json([
             'message' => 'Vehículos filtrados por usuario',

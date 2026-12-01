@@ -18,18 +18,22 @@ class Role extends Model
         'description',
     ];
 
+    // Un rol puede pertenecer a muchos usuarios
     public function users(): HasMany
     {
-        return $this->hasMany(User::class, 'role_id');
+        return $this->hasMany(Usuario::class, 'role_id');
     }
 
+    // Obtener los permisos según el nombre del rol
     public function permissions(): array
     {
-        if (! $this->name) {
+        if (!$this->name) {
             return [];
         }
 
-        $permissions = config('rol.'.strtolower($this->name), []);
+        $nombreRol = mb_strtolower(trim($this->name));
+
+        $permissions = config("rol.{$nombreRol}", []);
 
         return is_array($permissions) ? $permissions : [];
     }

@@ -14,7 +14,7 @@ class Vehiculos extends Model
     protected $table = 'vehiculos';
 
     protected $fillable = [
-        "user_id",
+        "usuario_id",
         "placa",
         "marca",
         "modelo",
@@ -25,8 +25,8 @@ class Vehiculos extends Model
     ];
 
 
-    public function user()
+    public function usuario()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 }

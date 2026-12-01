@@ -20,7 +20,7 @@ return new class extends Migration
             $table->integer("anio");
             $table->string("color", 50);
             $table->string("tipo", 50);
-            $table->boolean("estado");
+            $table->boolean("estado")->default(true);
 
             $table->timestamps();
             $table->softDeletes();

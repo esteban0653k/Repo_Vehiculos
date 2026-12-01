@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Role;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -16,16 +16,26 @@ class DatabaseSeeder extends Seeder
             ['description' => 'Acceso total']
         );
 
-        Role::query()->firstOrCreate(
+        $editorRole = Role::query()->firstOrCreate(
             ['name' => 'Editor'],
             ['description' => 'Acceso de consulta']
         );
 
-        User::query()->firstOrCreate(
+        Usuario::query()->firstOrCreate(
             ['email' => 'test@example.com'],
             [
                 'role_id' => $adminRole->id,
-                'name' => 'Test User',
+                'name' => 'Administrador de prueba',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        Usuario::query()->firstOrCreate(
+            ['email' => 'editor@example.com'],
+            [
+                'role_id' => $editorRole->id,
+                'name' => 'Editor de prueba',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]

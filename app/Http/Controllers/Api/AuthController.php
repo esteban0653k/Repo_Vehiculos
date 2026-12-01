@@ -5,25 +5,26 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    
     public function login(Request $request): JsonResponse
-    {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+   {
+      $credentials = $request->validate([
+          'email' => ['required', 'email'],
+          'password' => ['required', 'string'],
+       ]);
 
-        if (! $token = auth('api')->attempt($credentials)) {
-            throw ValidationException::withMessages([
-                'email' => ['Credenciales inválidas.'],
-            ]);
-        }
+      if (!$token = auth('api')->attempt($credentials)) {
+          return response()->json([
+            'message' => 'Credenciales incorrectas.',
+         ], 401);
+      }
 
-        return $this->respondWithToken($token);
+      return $this->respondWithToken($token);
     }
+
 
     public function me(): JsonResponse
     {

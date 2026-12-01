@@ -6,37 +6,36 @@ use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VehiculosController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('/v1/auth')->group(function () {
-    Route::post('/login', [AuthController::class, 'login']);
+// RUTAS PUBLICAS (No requieren token)
+Route::prefix('v1')->group(function () {
+    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/usuarios', [UsuarioController::class, 'store']);
+});
 
-    Route::middleware('auth:api')->group(function () {
+// RUTAS PROTEGIDAS (Requieren token JWT)
+Route::prefix('v1')->middleware('auth:api')->group(function () {
+
+    // AUTENTICACION
+    Route::prefix('auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/refresh', [AuthController::class, 'refresh']);
     });
-});
 
-Route::prefix('/v1')->group(function () {
-    Route::get('/roles', [RoleController::class, 'index']);
+    // ROLES
     Route::get('/roles/nombre/{nombre}', [RoleController::class, 'findByNombre']);
-    Route::get('/roles/{role}', [RoleController::class, 'show']);
+    Route::apiResource('roles', RoleController::class);
 
-    Route::middleware('auth:api')->group(function () {
-        Route::post('/roles', [RoleController::class, 'store']);
-        Route::put('/roles/{role}', [RoleController::class, 'update']);
-        Route::patch('/roles/{role}', [RoleController::class, 'update']);
-        Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
-    });
+    // USUARIOS (Todas protegidas excepto store, que ya es pública arriba)
+    Route::get('/usuarios/buscar/nombre/{name}', [UsuarioController::class, 'findByName']);
+    Route::apiResource('usuarios', UsuarioController::class)->except(['store']);
 
-    Route::get('/usuarios/buscar/nombre/{nombre}', [UsuarioController::class, 'findByName']);
-    Route::apiResource('usuarios', UsuarioController::class);
-});
+    // VEHICULOS
+    Route::get('/vehiculos/marca/{marca}', [VehiculosController::class, 'findByMarca']);
+    Route::get('/vehiculos/placa/{placa}', [VehiculosController::class, 'findByPlaca']);
+    Route::get('/vehiculos/modelo/{modelo}', [VehiculosController::class, 'findByModelo']);
+    Route::get('/vehiculos/usuario/{usuarioId}', [VehiculosController::class, 'findByUsuario']);
 
+    Route::apiResource('vehiculos', VehiculosController::class);
 
-Route::prefix("v1")->group(function () {
-    Route::apiResource("vehiculos", VehiculosController::class);
-    Route::get("vehiculos/marca/{nombre_marca}", [VehiculosController::class, "findByMarca"]);
-    Route::get("vehiculos/placa/{nombre_placa}", [VehiculosController::class, "findByPlaca"]);
-    Route::get("vehiculos/modelo/{nombre_modelo}", [VehiculosController::class, "findByModelo"]);
-    Route::get("vehiculos/usuario/{userId}", [VehiculosController::class, "findByUsuario"]);
 });

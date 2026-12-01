@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Interfaces\UsuarioInterface;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Collection;
 
 class UsuarioService
@@ -15,25 +15,25 @@ class UsuarioService
         return $this->usuarioRepository->getAll();
     }
 
-    public function getById(int|string $id): ?User
+    public function getById(int|string $id): ?Usuario
     {
         $user = $this->usuarioRepository->getById($id);
 
-        return $user instanceof User ? $user : null;
+        return $user instanceof Usuario ? $user : null;
     }
 
-    public function create(array $data): User
+    public function create(array $data): Usuario
     {
         $user = $this->usuarioRepository->create($data);
 
         return $user;
     }
 
-    public function update(int|string $id, array $data): ?User
+    public function update(int|string $id, array $data): ?Usuario
     {
         $user = $this->usuarioRepository->update($id, $data);
 
-        return $user instanceof User ? $user : null;
+        return $user instanceof Usuario ? $user : null;
     }
 
     public function delete(int|string $id): bool
